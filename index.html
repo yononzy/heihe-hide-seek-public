@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#07141b">
+  <title>黑河 · 藏踪</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="rotateTip"><div class="rotate-icon">↻</div><strong>请横屏游玩</strong><span>把手机旋转 90°，进入黑河学院夜间地图</span></div>
+  <main id="app">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">H</span><div><strong>黑河 · 藏踪</strong><small>HEIHE UNIVERSITY / HIDE & SEEK</small></div></div>
+      <div class="top-center"><span class="live-dot"></span><span id="connectionText">等待加入房间</span><b id="roomLabel">ROOM ----</b></div>
+      <div class="top-actions"><div class="timer"><small>剩余时间</small><strong id="timerText">03:00</strong></div><button id="soundBtn" class="icon-btn" title="声音">◔</button><button id="fullscreenBtn" class="icon-btn" title="全屏">⛶</button></div>
+    </header>
+    <section id="gameShell">
+      <canvas id="gameCanvas"></canvas>
+      <div class="map-caption"><span class="compass">N</span><span>黑河学院 · 主校区</span><em>示意地图 / 1:1</em></div>
+      <div id="stepCard" class="step-card"><div class="step-head"><span class="step-signal"><i></i><i></i><i></i></span><strong>脚步提示</strong><span id="stepAge">监听中</span></div><div id="stepContent" class="step-content">周围很安静</div><div class="step-meter"><i id="stepMeterFill"></i></div></div>
+      <div id="notice" class="notice"></div>
+      <aside class="player-panel"><div class="panel-title"><span>房间成员</span><b id="playerCount">0 / 4</b></div><div id="playerList" class="player-list"></div><div class="legend"><span><i class="legend-dot me"></i>我</span><span><i class="legend-dot seeker"></i>捉捕者</span><span><i class="legend-dot hider"></i>躲藏者</span></div></aside>
+      <div class="controls-hint"><span>WASD / 方向键 移动</span><span>E 进入 / 离开建筑</span><span>空格 捉捕</span></div>
+      <div class="joystick" id="joystick"><div class="joy-ring"><div class="joy-knob"></div></div></div>
+      <div class="action-stack"><button id="doorBtn" class="action-btn door"><span>↗</span><small>进出门</small></button><button id="tagBtn" class="action-btn tag"><span>◎</span><small>捉捕</small></button></div>
+    </section>
+  </main>
+
+  <div id="roomOverlay" class="overlay visible"><div class="room-card">
+    <div class="eyebrow">NIGHT CAMPUS / 01</div><h1>黑河 · <span>藏踪</span></h1><p class="lead">把整座校园变成一场捉迷藏。穿过建筑前后门，利用挡板和夜色消失。</p>
+    <div id="joinForm"><label>公网服务器地址<input id="serverInput" value="" placeholder="https://你的服务名.onrender.com"></label><label>你的名字<input id="nameInput" maxlength="10" value="夜行者" placeholder="输入昵称"></label><label>房间号<input id="roomInput" maxlength="6" value="HEIHE" placeholder="如 A7K2"></label><div class="form-row"><button id="createBtn" class="primary">创建房间</button><button id="joinBtn" class="secondary">加入房间</button></div><div class="microcopy">2–4 人公网联机 · 支持 4G / 5G · 所有人填同一个地址和房间号</div></div>
+    <div id="waitingPanel" class="waiting hidden"><div class="waiting-head"><div><span class="eyebrow">ROOM READY</span><h2 id="waitingRoom">HEIHE</h2></div><button id="copyRoomBtn" class="copy-btn">复制房间号</button></div><div id="waitingPlayers" class="waiting-players"></div><div class="waiting-rule"><span>玩法</span><b>1 名捉捕者 · 其余躲藏</b><span>地图</span><b>黑河学院主校区</b></div><button id="startBtn" class="primary wide" disabled>等待至少 2 名玩家</button><button id="leaveBtn" class="text-btn">离开房间</button></div>
+  </div></div>
+  <div id="endOverlay" class="overlay"><div class="room-card end-card"><div class="eyebrow">ROUND COMPLETE</div><h1 id="endTitle">捉捕完成</h1><p id="endText" class="lead"></p><div id="endStats" class="end-stats"></div><button id="restartBtn" class="primary wide">再来一局</button></div></div>
+  <div id="toast" class="toast"></div>
+  <script src="./client.js"></script>
+</body>
+</html>
