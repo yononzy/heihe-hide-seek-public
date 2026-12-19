@@ -1,4 +1,4 @@
-name = "heihe-hide-seek"
+name = "heihe-hide-seek-public"
 main = "worker.js"
 compatibility_date = "2026-12-18"
 

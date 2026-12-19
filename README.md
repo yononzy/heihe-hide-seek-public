@@ -17,7 +17,7 @@
 点击「部署」。仓库根目录的 `wrangler.toml` 会自动读取 `worker.js`，首次部署会创建房间状态存储。完成后复制 Cloudflare 给出的：
 
 ```text
-https://heihe-hide-seek.<你的账号>.workers.dev
+https://heihe-hide-seek-public.<你的账号>.workers.dev
 ```
 
 ### 游戏中填写
@@ -30,6 +30,14 @@ https://heihe-hide-seek.<你的账号>.workers.dev
 - 游戏时长
 
 所有玩家填写同一个 Worker 地址和房间号即可通过 4G/5G 联机。
+
+新版房间支持稳定设备身份：退出应用或退到后台不会退房，下次打开会自动重连并恢复位置；点游戏中的「退出房间」才删除该成员。启用此行为需要把最新版 `worker.js` 提交到 GitHub，并让 Cloudflare Worker 完成一次重新部署。
+
+### 房间保留与更新说明
+
+新版 APK 使用本机稳定玩家身份。关闭或切到后台时只停止连接、不退出房间；重新打开游戏会自动恢复上次的房间和位置。只有点击游戏里的「退出房间」才会从房间名单移除。
+
+要启用自动恢复，Cloudflare 必须部署包含 `clientId` 恢复和 `/api/leave` 清理逻辑的最新版 `worker.js`。更新 GitHub 根目录的 `worker.js` 后，在 Cloudflare 的 Worker 页面点「重新部署」；同时安装与当前签名兼容的最新版 APK。
 
 ### 浏览器健康检查
 
