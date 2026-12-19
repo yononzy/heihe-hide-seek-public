@@ -70,9 +70,16 @@ export class Room {
       room.players=room.players.filter(x=>x.id!==player.id);if(room.ownerId===player.id)room.ownerId=room.players[0]?.id||null;if(!room.players.length)await this.state.storage.delete('room');else await this.state.storage.put('room',room);return json({ok:true});
     }
     const p=room.players.find(x=>x.id===data.id);if(!p)return json({error:'玩家不在房间中'},404);p.lastSeen=Date.now();
+    if(url.pathname==='/api/role'){
+      if(room.phase!=='lobby')return json({error:'游戏开始后不能更改身份'},409);
+      const role=data.role==='seeker'||Number(data.role)===1?'seeker':data.role==='hider'||Number(data.role)===2?'hider':'';
+      if(!role)return json({error:'身份无效'},400);
+      if(role==='seeker'&&room.players.some(x=>x.id!==p.id&&x.role==='seeker'))return json({error:'已有玩家选择捉捕者'},409);
+      p.role=role;event(room,`${p.name} 选择了${role==='seeker'?'捉捕者':'躲藏者'}`);return this.save(room);
+    }
     if(url.pathname==='/api/move'){const next={x:clamp(Number(data.x)||p.x,34,1166),y:clamp(Number(data.y)||p.y,34,666)};if(!p.caught&&canOccupy(p,next)){p.x=next.x;p.y=next.y;}p.heading=Number(data.heading)||p.heading;p.moving=data.moving===true||data.moving==='true'||data.moving==='1';catchPlayer(room,p);return this.save(room);}
     if(url.pathname==='/api/tag'){catchPlayer(room,p);return this.save(room);}
-    if(url.pathname==='/api/start'){if(room.ownerId!==p.id)return json({error:'只有房主可以开始游戏'},403);if(room.players.length<2)return json({error:'至少需要2名玩家'},400);room.phase='running';room.winner=null;room.startedAt=Date.now();let hiderSlot=0;room.players.forEach((x,i)=>{x.role=i===0?'seeker':'hider';const spawn=x.role==='seeker'?SEEKER_SPAWN:HIDER_SPAWNS[Math.min(hiderSlot++,HIDER_SPAWNS.length-1)];x.x=spawn.x;x.y=spawn.y;x.heading=0;x.moving=false;x.caught=false;});event(room,'游戏开始，搜捕者已出动','good');return this.save(room);}
+    if(url.pathname==='/api/start'){if(room.ownerId!==p.id)return json({error:'只有房主可以开始游戏'},403);if(room.players.length<2)return json({error:'至少需要2名玩家'},400);const seekers=room.players.filter(x=>x.role==='seeker').length,hiders=room.players.filter(x=>x.role==='hider').length;if(seekers!==1||hiders<1)return json({error:'开局需要1名捉捕者和至少1名躲藏者'},400);room.phase='running';room.winner=null;room.startedAt=Date.now();let hiderSlot=0;room.players.forEach(x=>{const spawn=x.role==='seeker'?SEEKER_SPAWN:HIDER_SPAWNS[Math.min(hiderSlot++,HIDER_SPAWNS.length-1)];x.x=spawn.x;x.y=spawn.y;x.heading=0;x.moving=false;x.caught=false;});event(room,'游戏开始，捉捕者已出动','good');return this.save(room);}
     return json({error:'not found'},404);
   }
 }
