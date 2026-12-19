@@ -1,5 +1,7 @@
 const MAX_PLAYERS = 4;
 const DEFAULT_SECONDS = 120;
+const SEEKER_SPAWN = { x: 682, y: 382 };
+const HIDER_SPAWNS = [{ x: 68, y: 604 }, { x: 702, y: 624 }, { x: 1132, y: 594 }];
 const buildings = [
   { id:'main', x:132,y:98,w:246,h:128, doors:[{x:246,y:215},{x:270,y:98}], partitions:[{x:190,y:118,w:22,h:76},{x:302,y:126,w:18,h:74}] },
   { id:'library', x:462,y:82,w:264,h:148, doors:[{x:584,y:222},{x:610,y:82}], partitions:[{x:520,y:118,w:24,h:88},{x:641,y:104,w:24,h:92}] },
@@ -57,7 +59,8 @@ export class Room {
       if(clientId){const existing=room.players.find(x=>x.clientId===clientId);if(existing){existing.name=cleanName(data.name)||existing.name;existing.lastSeen=Date.now();existing.moving=false;await this.state.storage.put('room',room);return json({code,ownerId:room.ownerId,me:pub(existing),room:publicRoom(room),resumed:true});}const name=cleanName(data.name),legacy=room.players.filter(x=>!x.clientId&&x.name===name);if(legacy.length===1){legacy[0].clientId=clientId;legacy[0].lastSeen=Date.now();legacy[0].moving=false;await this.state.storage.put('room',room);return json({code,ownerId:room.ownerId,me:pub(legacy[0]),room:publicRoom(room),resumed:true});}}
       if(room.players.length>=MAX_PLAYERS)return json({error:'房间已满（最多4人）'},409);
       const n=room.players.length, role=n===0?'seeker':'hider';
-      const p={id:newId(),clientId,name:cleanName(data.name),role,x:role==='seeker'?580:130+n*90,y:role==='seeker'?320:620,heading:0,moving:false,caught:false,joinedAt:Date.now(),lastSeen:Date.now()};
+      const spawn=role==='seeker'?SEEKER_SPAWN:HIDER_SPAWNS[Math.max(0,Math.min(HIDER_SPAWNS.length-1,n-1))];
+      const p={id:newId(),clientId,name:cleanName(data.name),role,x:spawn.x,y:spawn.y,heading:0,moving:false,caught:false,joinedAt:Date.now(),lastSeen:Date.now()};
       room.players.push(p);if(!room.ownerId)room.ownerId=p.id;room.duration=clamp(Number(data.duration)||room.duration,30,600);event(room,`${p.name} 加入了房间`);await this.state.storage.put('room',room);return json({code,ownerId:room.ownerId,me:pub(p),room:publicRoom(room),resumed:false});
     }
     if(url.pathname==='/api/leave'){
@@ -69,7 +72,7 @@ export class Room {
     const p=room.players.find(x=>x.id===data.id);if(!p)return json({error:'玩家不在房间中'},404);p.lastSeen=Date.now();
     if(url.pathname==='/api/move'){const next={x:clamp(Number(data.x)||p.x,34,1166),y:clamp(Number(data.y)||p.y,34,666)};if(!p.caught&&canOccupy(p,next)){p.x=next.x;p.y=next.y;}p.heading=Number(data.heading)||p.heading;p.moving=data.moving===true||data.moving==='true'||data.moving==='1';catchPlayer(room,p);return this.save(room);}
     if(url.pathname==='/api/tag'){catchPlayer(room,p);return this.save(room);}
-    if(url.pathname==='/api/start'){if(room.ownerId!==p.id)return json({error:'只有房主可以开始游戏'},403);if(room.players.length<2)return json({error:'至少需要2名玩家'},400);room.phase='running';room.winner=null;room.startedAt=Date.now();room.players.forEach(x=>x.caught=false);event(room,'游戏开始，搜捕者已出动','good');return this.save(room);}
+    if(url.pathname==='/api/start'){if(room.ownerId!==p.id)return json({error:'只有房主可以开始游戏'},403);if(room.players.length<2)return json({error:'至少需要2名玩家'},400);room.phase='running';room.winner=null;room.startedAt=Date.now();let hiderSlot=0;room.players.forEach((x,i)=>{x.role=i===0?'seeker':'hider';const spawn=x.role==='seeker'?SEEKER_SPAWN:HIDER_SPAWNS[Math.min(hiderSlot++,HIDER_SPAWNS.length-1)];x.x=spawn.x;x.y=spawn.y;x.heading=0;x.moving=false;x.caught=false;});event(room,'游戏开始，搜捕者已出动','good');return this.save(room);}
     return json({error:'not found'},404);
   }
 }
